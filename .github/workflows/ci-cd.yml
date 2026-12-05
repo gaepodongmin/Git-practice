@@ -1,7 +1,10 @@
-name: Python CI
-on: [push, pull_request]
-permissions:
-  contents: read
+name: OrderLab CI-CD
+on:
+  push:
+  pull_request:
+    branches: [main]
+permissions: {contents: read}
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -32,3 +35,27 @@ jobs:
           name: coverage-xml-${{ matrix.os }}
           path: coverage.xml
           if-no-files-found: ignore
+
+  deploy:
+    # PR / other branches: CI only. main push: deploy after CI passes.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.14"}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python generate_report.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./site
+      - id: deployment
+        uses: actions/deploy-pages@v5
