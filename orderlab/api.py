@@ -13,7 +13,7 @@ def create_app() -> FastAPI:
     app = FastAPI()
     store: dict[int, int] = {}
 
-    @app.post("/orders", status_code=201)
+    @app.post("/orders", status_code=200)
     def create_order(data: OrderIn):
         order_id = len(store) + 1
         store[order_id] = subtotal(data.price, data.quantity)
