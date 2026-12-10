@@ -100,10 +100,13 @@ push / PR ─▶ lint ─┐
 | 경계 조건 복구 | `b533793` | 테스트 ✅, 하지만 deploy ❌ (`No artifacts named "github-pages"`) |
 | Pages 액션 버전 변경 (v5 → v3/v4) | `fad763f` | 같은 오류 ❌ — 버전 문제가 아님을 확인 |
 | 업로드와 배포를 build / deploy job 으로 분리 | `c5aa291` | 배포 ✅, Pages 접속 확인 |
+| 사용하지 않는 `import os` 추가 | `74fadcb` | `ruff check` 에서 F401(unused import), I001(import 정렬) 검출 → lint ❌, build / deploy skipped |
+| `ruff check . --fix` 후 `ruff format .` 으로 수정 | `7903210` | 로컬에서 `--fix` 만 적용하니 파일 첫 줄 공백이 남아 `ruff format --check` 가 실패 → format 까지 적용해 lint ✅ |
 
 ### 배운 점
 
 - Ruff 는 코드 형태(정적 품질), pytest 는 실행 결과(정합성)를 검사한다.
+- `ruff check --fix` 와 `ruff format` 은 하는 일이 달라서 CI 에서도 두 검사를 따로 돌린다.
 - 경계값 테스트가 없으면 `<` 와 `<=` 의 차이 같은 버그를 놓친다.
 - 커버리지 100% 는 모든 줄을 실행했다는 뜻이지, 결과가 맞다는 증명은 아니다.
 - matrix 는 기본이 fail-fast 라서 한 OS 가 실패하면 나머지가 취소된다.
